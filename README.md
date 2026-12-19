@@ -47,7 +47,15 @@ rag-fastapi-service/
 │   ├── main.py
 │   ├── middleware.py
 │   ├── routes.py
-│   └── schemas.py
+│   ├── web_routes.py
+│   ├── schemas.py
+│   ├── static/
+│   │   ├── htmx.min.js
+│   │   └── style.css
+│   └── templates/
+│       ├── index.html
+│       └── partials/
+│           └── answer.html
 │
 ├── rag_lab/
 │   ├── documents/
@@ -62,7 +70,8 @@ rag-fastapi-service/
 │
 ├── tests/
 │   ├── conftest.py
-│   └── test_api.py
+│   ├── test_api.py
+│   └── test_web.py
 │
 ├── src/
 ├── .env.example
@@ -340,5 +349,61 @@ Client Response
 - The RAG service is initialized once and reused.
 - Automated tests isolate the API from external Ollama dependencies.
 - Interactive API documentation is enabled only in development.
+
+## 14. Knowledge Assistant Web Interface
+
+The project provides a browser-based Knowledge Assistant built on the existing RAG service.
+
+### Features
+
+- Submit questions through an HTML form.
+- Use HTMX to update answers without a full-page reload.
+- Display generated answers and source citations.
+- Show a loading indicator while processing.
+- Display user-friendly error messages.
+- Validate questions in the browser and on the server.
+
+### Technologies
+
+| Technology | Purpose |
+|---|---|
+| Jinja2 | Render HTML templates with automatic escaping |
+| HTMX | Submit asynchronous form requests and update HTML fragments |
+| python-multipart | Process HTML form submissions |
+| itsdangerous | Support signed session cookies |
+
+### Security
+
+- CSRF tokens protect form submissions.
+- Session cookies are signed using the configured session secret.
+- Content Security Policy restricts resource loading.
+- Jinja2 autoescaping prevents HTML injection.
+- Internal RAG exceptions are logged but not exposed to users.
+
+### Accessibility and User Experience
+
+- Form fields have associated labels.
+- Keyboard navigation and visible focus indicators are supported.
+- Loading status uses an accessible status element.
+- Error messages use an alert role.
+- The interface provides readable text and responsive styling.
+
+### Running the Knowledge Assistant
+
+Start the application:
+
+  uv run uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+
+Open in your browser:
+
+  http://localhost:8000/
+
+### Web Interface Tests
+
+Run:
+
+  uv run pytest -q
+
+The web tests cover page rendering, static CSS, CSRF validation, answer and citation rendering, HTML escaping, and RAG failure handling.
 
 ---

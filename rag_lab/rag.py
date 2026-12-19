@@ -114,13 +114,17 @@ Context:
                     "content": prompt,
                 }
             ],
+            "think": False,
             "stream": False,
+            "options": {
+                "num_predict": 512,
+            },
         }
 
         response = httpx.post(
             self.chat_url,
             json=payload,
-            timeout=300.0,
+            timeout=600.0,
         )
         response.raise_for_status()
 

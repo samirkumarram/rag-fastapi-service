@@ -1,4 +1,5 @@
 import logging
+import re
 from uuid import uuid4
 
 from fastapi import Request
@@ -10,7 +11,12 @@ logger = logging.getLogger(__name__)
 
 
 async def request_id_middleware(request: Request, call_next):
-    request_id = str(uuid4())
+    incoming_request_id = request.headers.get("X-Request-ID", "").strip()
+
+    if re.fullmatch(r"[A-Za-z0-9._-]{1,128}", incoming_request_id):
+        request_id = incoming_request_id
+    else:
+        request_id = str(uuid4())
     token = request_id_context.set(request_id)
 
     try:
