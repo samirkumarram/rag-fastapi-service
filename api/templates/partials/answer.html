@@ -1,0 +1,23 @@
+{% if error %}
+    <div class="error" role="alert">
+        <h2>Unable to answer</h2>
+        <p>{{ error }}</p>
+    </div>
+{% else %}
+    <div class="answer-content">
+        <h2>Answer</h2>
+
+        <p>{{ answer }}</p>
+
+        {% if citations %}
+            <h3>Sources</h3>
+            <ul>
+                {% for citation in citations %}
+                    <li>{{ citation.source }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No supporting sources were found.</p>
+        {% endif %}
+    </div>
+{% endif %}
