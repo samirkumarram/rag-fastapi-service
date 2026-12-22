@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     chat_model: str
     vector_store_path: Path
     session_secret_key: str
+    api_key: str
     environment: str = "development"
     log_level: str = "INFO"
 

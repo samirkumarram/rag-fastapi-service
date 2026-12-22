@@ -1,14 +1,16 @@
+
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from api.dependencies import get_rag_service
+from api.dependencies import get_rag_service, verify_api_key
+from api.pii import redact_pii
 from api.schemas import AskRequest, AskResponse, HealthResponse
 from rag_lab.rag import RAGService
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter() # Keeps the API endpoints in a separate module rather than putting everything in main.py.
+router = APIRouter()
 
 
 @router.get("/health", response_model=HealthResponse)
@@ -19,10 +21,12 @@ def health_check():
 @router.post("/ask", response_model=AskResponse)
 def ask_question(
     request: AskRequest,
+    _: None = Depends(verify_api_key),
     rag_service: RAGService = Depends(get_rag_service),
 ):
     try:
-        result = rag_service.ask(request.question)
+        sanitized_question = redact_pii(request.question)
+        result = rag_service.ask(sanitized_question)
         return result
 
     except Exception:
